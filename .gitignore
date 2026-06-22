@@ -39,3 +39,18 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# Backup folders - not needed in production
+src/api_backup/
+src/api_disabled/
+
+# Sensitive scripts
+scripts/
+table_structures.txt
+
+# Zip files
+public/sf-pro-display.zip
+
+# Backup pages
+src/app/(dashboard)/templates/*_backup/
+src/app/(dashboard)/workspace/*_backup/
+src/middleware_backup.ts

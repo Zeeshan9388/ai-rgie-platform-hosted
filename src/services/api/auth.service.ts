@@ -16,111 +16,170 @@ export interface SignUpPayload {
 
 export const AuthService = {
   signIn: async (payload: SignInPayload) => {
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: payload.email,
-        password: payload.password,
-      });
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: payload.email,
+      password: payload.password,
+    });
 
-      if (error) {
-        toast.error(error.message);
-        return null;
+    if (error) {
+      if (
+        error.status === 400 &&
+        /email.*confirm/i.test(error.message || "")
+      ) {
+        toast.error("Please confirm your email address before signing in.");
+      } else {
+        toast.error(error.message || "Invalid login credentials");
       }
 
-      if (!data.user) {
-        toast.error("Sign in failed");
-        return null;
-      }
-
-      // Fetch user profile
-      const profile = await AuthService.getUserProfile(data.user.id);
-
-      if (!profile) {
-        toast.error("Failed to load user profile");
-        return null;
-      }
-
-      const token = data.session?.access_token;
-
-      if (token) {
-        document.cookie = `supabase-auth-token=${token}; path=/; max-age=604800; samesite=lax`;
-        localStorage.setItem("supabase-auth-token", token);
-      }
-
-      toast.success(`Welcome back, ${profile.full_name || "User"}!`);
-
-      return {
-        user: profile,
-        token,
-      };
-    } catch (error) {
-      toast.error("Sign in failed");
-      console.error("Sign in error:", error);
       return null;
     }
-  },
 
-  signUp: async (payload: SignUpPayload) => {
-    try {
-      const response = await fetch("/api/auth/signup", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: payload.email,
-          password: payload.password,
+    if (!data.user) {
+      toast.error("Sign in failed");
+      return null;
+    }
+
+    // GET PROFILE
+    let profile = await AuthService.getUserProfile(data.user.id);
+
+    // FALLBACK EMAIL SEARCH
+    if (!profile) {
+      const { data: fallbackProfile } = await supabase
+        .from("users")
+        .select("*")
+        .eq("email", data.user.email)
+        .maybeSingle();
+
+      profile = fallbackProfile;
+    }
+
+    if (!profile) {
+      toast.error("Failed to load user profile");
+      return null;
+    }
+
+    const token = data.session?.access_token;
+
+    // SAVE TOKEN
+    if (token) {
+      document.cookie = `supabase-auth-token=${token}; path=/; max-age=604800; samesite=lax`;
+
+      localStorage.setItem(
+        "supabase-auth-token",
+        token
+      );
+    }
+
+    // SAVE USER
+    localStorage.setItem(
+      "user",
+      JSON.stringify(profile)
+    );
+
+    toast.success(
+      `Welcome back, ${profile.full_name || "User"}!`
+    );
+
+    return {
+      user: profile,
+      token,
+    };
+  } catch (error) {
+    toast.error("Sign in failed");
+    console.error("Sign in error:", error);
+    return null;
+  }
+},
+
+signUp: async (payload: SignUpPayload) => {
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: payload.email,
+      password: payload.password,
+      options: {
+        data: {
           full_name: payload.fullName,
           company: payload.company || null,
-        }),
-      });
+        },
+      },
+    });
 
-      if (!response.ok) {
-        const errorResponse = await response.json();
-        toast.error(errorResponse.error || "Failed to create account");
-        return null;
-      }
+    if (error) {
+      toast.error(error.message || "Failed to create account");
+      return null;
+    }
 
-      const result = await response.json();
-      if (!result.user) {
-        toast.error("Failed to create account");
-        return null;
-      }
+    if (!data.user) {
+      toast.error("Failed to create account");
+      return null;
+    }
 
-      // Sign in after successful signup
-      const { data, error } = await supabase.auth.signInWithPassword({
+    // CREATE USER PROFILE
+    const { data: profile, error: profileError } = await supabase
+      .from("users")
+      .insert({
+        id: data.user.id,
+        email: payload.email,
+        full_name: payload.fullName,
+        company: payload.company || null,
+        avatar_url: null,
+        role:
+          payload.email === "muhammadzeeshanrashid01@gmail.com"
+            ? "admin"
+            : "user",
+        plan: "free",
+        subscription_status: "inactive",
+      })
+      .select("*")
+      .single();
+
+    if (profileError) {
+      toast.error(profileError.message || "Failed to create profile");
+      return null;
+    }
+
+    // AUTO LOGIN
+    const { data: loginData, error: loginError } =
+      await supabase.auth.signInWithPassword({
         email: payload.email,
         password: payload.password,
       });
 
-      if (error || !data.user) {
-        toast.error(error?.message || "Sign in after signup failed");
-        return null;
-      }
-
-      const profile = await AuthService.getUserProfile(data.user.id);
-      if (!profile) {
-        toast.error("Failed to load user profile");
-        return null;
-      }
-
-      const token = data.session?.access_token;
-      if (token) {
-        document.cookie = `supabase-auth-token=${token}; path=/; max-age=604800; samesite=lax`;
-        localStorage.setItem("supabase-auth-token", token);
-      }
-
-      toast.success("Account created successfully");
-      return {
-        user: profile,
-        token,
-      };
-    } catch (error) {
-      toast.error("Sign up failed");
-      console.error("Sign up error:", error);
+    if (loginError || !loginData.user) {
+      toast.error(loginError?.message || "Login after signup failed");
       return null;
     }
-  },
+
+    const token = loginData.session?.access_token;
+
+    if (token) {
+      document.cookie = `supabase-auth-token=${token}; path=/; max-age=604800; samesite=lax`;
+
+      localStorage.setItem(
+        "supabase-auth-token",
+        token
+      );
+    }
+
+    localStorage.setItem(
+      "user",
+      JSON.stringify(profile)
+    );
+
+    toast.success("Account created successfully");
+
+    return {
+      user: profile,
+      token,
+    };
+  } catch (error) {
+    toast.error("Sign up failed");
+    console.error("Sign up error:", error);
+
+    return null;
+  }
+},
 
   requestPasswordReset: async (email: string) => {
     try {
@@ -174,24 +233,30 @@ export const AuthService = {
    * Get user profile from database
    */
   getUserProfile: async (userId: string): Promise<UserProfile | null> => {
-    try {
-      const { data, error } = await supabase
-        .from("users")
-        .select("*")
-        .eq("id", userId)
-        .single();
+  try {
+    const { data, error } = await supabase
+      .from("users")
+      .select("*")
+      .eq("id", userId)
+      .maybeSingle();
 
-      if (error) {
-        console.error("Failed to fetch user profile:", error);
-        return null;
-      }
-
-      return data as UserProfile;
-    } catch (error) {
-      console.error("Get user profile error:", error);
+    if (error) {
+      console.error("Failed to fetch user profile:", error);
+      toast.error(error.message || "Failed to fetch user profile");
       return null;
     }
-  },
+
+    if (!data) {
+      toast.error("User profile not found in public.users table");
+      return null;
+    }
+
+    return data as UserProfile;
+  } catch (error) {
+    console.error("Get user profile error:", error);
+    return null;
+  }
+},
 
   /**
    * Update user profile

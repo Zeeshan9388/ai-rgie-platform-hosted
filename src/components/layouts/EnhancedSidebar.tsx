@@ -45,33 +45,33 @@ export function EnhancedSidebar({ isOpen = true, onToggle, isAdmin = false }: En
     },
     {
       label: "AI Assistant",
-      href: "/dashboard/ai-assistant",
+      href: "/ai-assistant",
       icon: <MessageSquare size={18} />,
       badge: 2,
     },
     {
       label: "Documents",
-      href: "/dashboard/documents",
+      href: "/documents",
       icon: <FileText size={18} />,
     },
     {
       label: "Projects",
-      href: "/dashboard/projects",
+      href: "/projects",
       icon: <FolderOpen size={18} />,
     },
     {
       label: "Billing",
-      href: "/dashboard/billing",
+      href: "/billing",
       icon: <BarChart3 size={18} />,
     },
     {
       label: "Templates",
-      href: "/dashboard/templates",
+      href: "/templates",
       icon: <FileText size={18} />,
     },
     {
       label: "Settings",
-      href: "/dashboard/settings",
+      href: "/settings",
       icon: <Settings size={18} />,
     },
   ]
@@ -120,7 +120,7 @@ export function EnhancedSidebar({ isOpen = true, onToggle, isAdmin = false }: En
   return (
     <div
       className={cn(
-        "flex flex-col h-full bg-slate-900/80 border-r border-white/10 transition-all duration-300",
+        "flex flex-col h-screen bg-slate-900/80 border-r border-white/10 transition-all duration-300",
         isOpen ? "w-64" : "w-20"
       )}
     >

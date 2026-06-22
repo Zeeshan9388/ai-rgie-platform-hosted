@@ -1,5 +1,19 @@
-﻿import { Conversation, Message } from "@/types";
-import { supabase } from "@/lib/supabase";
+﻿import { supabase } from "@/lib/supabase";
+
+interface ConversationSummary {
+  id: string;
+  title: string;
+  lastMessage: string;
+  updatedAt: string;
+}
+
+interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  references: string[];
+  createdAt: string;
+}
 
 const getCurrentUserId = async (): Promise<string> => {
   const { data, error } = await supabase.auth.getUser();
@@ -10,7 +24,7 @@ const getCurrentUserId = async (): Promise<string> => {
 };
 
 export const ChatService = {
-  getRecentConversations: async (): Promise<Conversation[]> => {
+  getRecentConversations: async (): Promise<ConversationSummary[]> => {
     try {
       const userId = await getCurrentUserId();
       const { data: conversations, error } = await supabase
@@ -26,7 +40,7 @@ export const ChatService = {
         id: conv.id,
         title: conv.title,
         lastMessage: "",
-        updatedAt: new Date(conv.updated_at).toLocaleDateString(),
+        updatedAt: new Date(conv.updated_at).toLocaleDateString("en-US"),
       })) || [];
     } catch (error) {
       console.error("Failed to fetch conversations:", error);
@@ -34,7 +48,7 @@ export const ChatService = {
     }
   },
 
-  getMessagesForConversation: async (conversationId: string): Promise<Message[]> => {
+  getMessagesForConversation: async (conversationId: string): Promise<ChatMessage[]> => {
     try {
       const { data: messages, error } = await supabase
         .from("messages")
@@ -57,7 +71,7 @@ export const ChatService = {
     }
   },
 
-  createConversation: async (title: string): Promise<Conversation | null> => {
+  createConversation: async (title: string): Promise<ConversationSummary | null> => {
     try {
       const userId = await getCurrentUserId();
       const { data: conversation, error } = await supabase
@@ -72,7 +86,7 @@ export const ChatService = {
         id: conversation.id,
         title: conversation.title,
         lastMessage: "",
-        updatedAt: new Date(conversation.updated_at).toLocaleDateString(),
+        updatedAt: new Date(conversation.updated_at).toLocaleDateString("en-US"),
       };
     } catch (error) {
       console.error("Failed to create conversation:", error);
@@ -80,7 +94,7 @@ export const ChatService = {
     }
   },
 
-  addMessage: async (conversationId: string, role: "user" | "assistant", content: string, references?: string[]): Promise<Message | null> => {
+  addMessage: async (conversationId: string, role: "user" | "assistant", content: string, references?: string[]): Promise<ChatMessage | null> => {
     try {
       const userId = await getCurrentUserId();
       const { data: message, error } = await supabase

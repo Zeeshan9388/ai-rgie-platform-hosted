@@ -2,10 +2,10 @@ import Link from "next/link";
 
 export function Footer() {
   return (
-    <footer className="mt-20 border-t border-white/10 pt-10 text-slate-400">
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+    <footer className="border-t border-slate-200 bg-[#f7f9fc] px-6 py-6 lg:px-8">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm font-semibold text-slate-800">
             RGIE AI Platform
           </p>
 
@@ -14,37 +14,37 @@ export function Footer() {
             for electrical engineering teams.
           </p>
 
-          <p className="mt-3 text-xs text-slate-500">
+          <p className="mt-3 text-xs text-slate-400">
             Developed By{" "}
             <a
               href="https://www.mzrsoftware.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-cyan-400 transition hover:text-cyan-300"
+              className="font-semibold text-blue-600 transition hover:text-blue-500"
             >
               MZR Software
             </a>
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-4 text-sm text-slate-400">
+        <div className="flex flex-wrap items-center gap-5 text-sm text-slate-500">
           <Link
             href="/privacy"
-            className="transition hover:text-white"
+            className="transition hover:text-slate-900"
           >
             Privacy
           </Link>
 
           <Link
             href="/terms"
-            className="transition hover:text-white"
+            className="transition hover:text-slate-900"
           >
             Terms
           </Link>
 
           <Link
             href="/contact"
-            className="transition hover:text-white"
+            className="transition hover:text-slate-900"
           >
             Contact
           </Link>

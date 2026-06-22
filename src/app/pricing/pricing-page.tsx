@@ -7,7 +7,7 @@ import { plans } from "@/constants/mockData"
 export default function PricingPageComponent() {
   return (
     <PublicShell>
-      <PricingPage plans={plans as any} />
+      <PricingPage />
     </PublicShell>
   )
 }

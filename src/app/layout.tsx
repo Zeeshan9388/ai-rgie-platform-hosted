@@ -1,41 +1,34 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata , Viewport} from "next";
+import Script from "next/script";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { Providers } from "@/components/providers/Providers";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
+import VisitorTracker from "@/components/visitors/page";
 export const metadata: Metadata = {
   title: "RGIE AI Platform",
-  description: "Premium SaaS platform for RGIE/AREI AI assistant, document analysis, OCR, and subscriptions.",
-  viewport: "width=device-width, initial-scale=1, maximum-scale=1",
+  description:
+    "Premium SaaS platform for RGIE/AREI AI assistant, document analysis, OCR, and subscriptions.",
   keywords: ["AI", "SaaS", "RGIE", "AREI", "Document Analysis", "OCR"],
   authors: [{ name: "RGIE AI" }],
   creator: "RGIE AI",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+};
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <head>
-        <script
+        <Script
+          id="theme-script"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               try {
@@ -49,8 +42,9 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full bg-slate-950 text-slate-100 dark:bg-slate-950 dark:text-slate-100">
+      <body className="min-h-full bg-slate-950 text-slate-100 dark:bg-slate-950 dark:text-slate-100" suppressHydrationWarning>
         <Providers>
+          <VisitorTracker />
           {children}
         </Providers>
         <Toaster

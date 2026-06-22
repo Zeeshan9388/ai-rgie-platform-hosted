@@ -10,15 +10,6 @@ export function Toaster() {
     <SonnerToaster
       theme="dark"
       className="toaster group"
-      toastOptions={{
-        classNameFunction: (state) =>
-          cn(
-            "group toast group-[.toaster]:bg-slate-900/90 group-[.toaster]:text-slate-100 group-[.toaster]:border-white/10 group-[.toaster]:shadow-lg",
-            state.type === "error" && "group-[.toaster]:bg-red-500/20 group-[.toaster]:text-red-100",
-            state.type === "success" && "group-[.toaster]:bg-emerald-500/20 group-[.toaster]:text-emerald-100",
-            state.type === "loading" && "group-[.toaster]:bg-blue-500/20 group-[.toaster]:text-blue-100"
-          ),
-      }}
     />
   )
 }

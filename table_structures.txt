@@ -1,0 +1,106 @@
+-- Table: users
+-- Table: users
+users
+- id: UUID (PK)
+- email: VARCHAR(255) NOT NULL UNIQUE
+- full_name: VARCHAR(255)
+- company: VARCHAR(255)
+- role: VARCHAR(50) DEFAULT 'user'
+- password_hash: TEXT -- store only hashed passwords (bcrypt/argon2). OPTIONAL if using external auth (e.g. Supabase Auth)
+- metadata: JSONB
+- created_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+- updated_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+
+-- NOTE
+- If you are using Supabase's built-in Auth (recommended), do NOT store plaintext passwords in your `users` table. Supabase manages passwords and sessions separately. Add `password_hash` only if you manage authentication yourself and must store a hashed password.
+
+-- Table: conversations
+conversations
+- id: UUID (PK)
+- user_id: UUID REFERENCES users(id) NOT NULL
+- title: VARCHAR(255)
+- model: VARCHAR(100) -- e.g. 'gpt-4'
+- created_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+- updated_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+
+-- Table: messages
+messages
+- id: UUID (PK)
+- conversation_id: UUID REFERENCES conversations(id) NOT NULL
+- user_id: UUID REFERENCES users(id)
+- role: VARCHAR(20) -- 'user' | 'assistant'
+- content: TEXT
+- references: JSONB -- array of source refs
+- tokens_used: INTEGER
+- created_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+
+-- Table: projects
+projects
+- id: UUID (PK)
+- user_id: UUID REFERENCES users(id) NOT NULL
+- title: VARCHAR(255)
+- description: TEXT
+- status: VARCHAR(50)
+- metadata: JSONB
+- created_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+- updated_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+
+-- Table: documents
+documents
+- id: UUID (PK)
+- user_id: UUID REFERENCES users(id) NOT NULL
+- project_id: UUID REFERENCES projects(id)
+- title: VARCHAR(255)
+- file_name: VARCHAR(255)
+- file_url: TEXT
+- size_bytes: INTEGER
+- mime_type: VARCHAR(100)
+- text_content: TEXT -- OCR/extracted text
+- status: VARCHAR(50)
+- created_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+- updated_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+
+-- Table: knowledge_base
+knowledge_base
+- id: UUID (PK)
+- title: VARCHAR(255)
+- content: TEXT
+- source_url: TEXT
+- metadata: JSONB
+- created_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+- updated_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+
+-- Table: templates
+templates
+- id: UUID (PK)
+- user_id: UUID REFERENCES users(id)
+- name: VARCHAR(255)
+- content: TEXT
+- metadata: JSONB
+- created_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+- updated_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+
+-- Table: subscriptions
+subscriptions
+- id: UUID (PK)
+- user_id: UUID REFERENCES users(id) NOT NULL
+- plan: VARCHAR(100)
+- status: VARCHAR(50)
+- provider_subscription_id: VARCHAR(255) -- e.g., Stripe subscription id
+- current_period_start: TIMESTAMP WITH TIME ZONE
+- current_period_end: TIMESTAMP WITH TIME ZONE
+- cancel_at_period_end: BOOLEAN DEFAULT false
+- created_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+- updated_at: TIMESTAMP WITH TIME ZONE DEFAULT now()
+
+-- Table: invoices
+invoices
+- id: UUID (PK)
+- user_id: UUID REFERENCES users(id) NOT NULL
+- subscription_id: UUID REFERENCES subscriptions(id)
+- amount: NUMERIC(12,2)
+- currency: VARCHAR(10)
+- status: VARCHAR(50)
+- pdf_url: TEXT
+- provider_invoice_id: VARCHAR(255)
+- created_at: TIMESTAMP WITH TIME ZONE DEFAULT now()

@@ -10,9 +10,15 @@ export function SectionHeading({ title, description, action }: SectionHeadingPro
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p className="text-sm uppercase tracking-[0.3em] text-emerald-300">{title}</p>
-        <h2 className="text-2xl font-semibold text-white">{description}</h2>
+        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-emerald-600">
+          {title}
+        </p>
+
+        <h2 className="text-3xl font-bold text-slate-900">
+          {description}
+        </h2>
       </div>
+
       {action ? <div>{action}</div> : null}
     </div>
   );

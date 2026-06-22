@@ -144,7 +144,7 @@ export function SwitchField({ name, label, description, disabled }: SwitchFieldP
 
 interface CheckboxFieldProps {
   name: string
-  label: string
+  label: React.ReactNode
   disabled?: boolean
 }
 

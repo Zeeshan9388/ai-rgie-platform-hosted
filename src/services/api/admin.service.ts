@@ -1,56 +1,79 @@
-﻿import { KnowledgeBaseArticle, UserProfile } from "@/types";
-import { supabase } from "@/lib/supabase";
+﻿import "server-only";
+
+import { KnowledgeBaseArticle, UserProfile } from "@/types";
+import { supabaseAdmin } from "@/lib/supabase-admin";
+
+const logSupabaseError = (message: string, error: any) => {
+  console.error(message, {
+    message: error?.message,
+    details: error?.details,
+    hint: error?.hint,
+    code: error?.code,
+  });
+};
 
 export const AdminService = {
   listUsers: async (limit: number = 50): Promise<UserProfile[]> => {
     try {
-      const { data: users, error } = await supabase
+      const { data: users, error } = await supabaseAdmin
         .from("users")
-        .select("id, email, full_name, company, avatar_url, role, plan, subscription_status, created_at, updated_at")
-        .limit(limit)
-        .order("created_at", { ascending: false });
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(limit);
 
-      if (error) throw error;
+      if (error) {
+        logSupabaseError("Failed to fetch users:", error);
+        return [];
+      }
 
-      return users?.map((user) => ({
-        id: user.id,
-        email: user.email,
-        full_name: user.full_name,
-        company: user.company,
-        avatar_url: user.avatar_url,
-        role: user.role,
-        plan: user.plan,
-        subscription_status: user.subscription_status,
-        created_at: user.created_at,
-        updated_at: user.updated_at,
-      })) || [];
-    } catch (error) {
-      console.error("Failed to fetch users:", error);
+      return (
+        users?.map((user: any) => ({
+          id: user.id,
+          email: user.email || "",
+          full_name: user.full_name || "",
+          company: user.company || "",
+          avatar_url: user.avatar_url || "",
+          role: user.role || "user",
+          plan: user.plan || "free",
+          subscription_status: user.subscription_status || "inactive",
+          created_at: user.created_at || "",
+          updated_at: user.updated_at || "",
+        })) || []
+      );
+    } catch (error: any) {
+      logSupabaseError("Failed to fetch users:", error);
       return [];
     }
   },
 
-  listKnowledgeBase: async (limit: number = 100): Promise<KnowledgeBaseArticle[]> => {
+  listKnowledgeBase: async (
+    limit: number = 100
+  ): Promise<KnowledgeBaseArticle[]> => {
     try {
-      const { data: articles, error } = await supabase
+      const { data: articles, error } = await supabaseAdmin
         .from("knowledge_base_articles")
-        .select("id, title, article_no, category, summary, created_at")
+        .select("*")
         .eq("published", true)
-        .limit(limit)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(limit);
 
-      if (error) throw error;
+      if (error) {
+        logSupabaseError("Failed to fetch knowledge base articles:", error);
+        return [];
+      }
 
-      return articles?.map((article) => ({
-        id: article.id,
-        title: article.title,
-        articleNo: article.article_no,
-        category: article.category,
-        summary: article.summary,
-        createdAt: article.created_at,
-      })) || [];
-    } catch (error) {
-      console.error("Failed to fetch knowledge base articles:", error);
+      return (
+        articles?.map((article: any) => ({
+          id: article.id,
+          title: article.title || "",
+          articleNo: article.article_no || "",
+          category: article.category || "",
+          summary: article.summary || "",
+          createdAt: article.created_at || "",
+        })) || []
+      );
+    } catch (error: any) {
+      logSupabaseError("Failed to fetch knowledge base articles:", error);
       return [];
     }
   },
@@ -63,23 +86,24 @@ export const AdminService = {
     content: string;
   }): Promise<KnowledgeBaseArticle | null> => {
     try {
-      const { data: newArticle, error } = await supabase
+      const { data: newArticle, error } = await supabaseAdmin
         .from("knowledge_base_articles")
-        .insert([
-          {
-            title: article.title,
-            article_no: article.articleNo,
-            category: article.category,
-            summary: article.summary,
-            content: article.content,
-            published: true,
-            created_at: new Date().toISOString(),
-          },
-        ])
-        .select()
+        .insert({
+          title: article.title,
+          article_no: article.articleNo,
+          category: article.category,
+          summary: article.summary,
+          content: article.content,
+          published: true,
+          created_at: new Date().toISOString(),
+        })
+        .select("*")
         .single();
 
-      if (error) throw error;
+      if (error) {
+        logSupabaseError("Failed to create knowledge base article:", error);
+        return null;
+      }
 
       return {
         id: newArticle.id,
@@ -89,35 +113,49 @@ export const AdminService = {
         summary: newArticle.summary,
         createdAt: newArticle.created_at,
       };
-    } catch (error) {
-      console.error("Failed to create knowledge base article:", error);
+    } catch (error: any) {
+      logSupabaseError("Failed to create knowledge base article:", error);
       return null;
     }
   },
 
   updateUserRole: async (userId: string, role: string): Promise<boolean> => {
     try {
-      const { error } = await supabase
+      const { error } = await supabaseAdmin
         .from("users")
-        .update({ role, updated_at: new Date().toISOString() })
+        .update({
+          role,
+          updated_at: new Date().toISOString(),
+        })
         .eq("id", userId);
 
-      if (error) throw error;
+      if (error) {
+        logSupabaseError("Failed to update user role:", error);
+        return false;
+      }
+
       return true;
-    } catch (error) {
-      console.error("Failed to update user role:", error);
+    } catch (error: any) {
+      logSupabaseError("Failed to update user role:", error);
       return false;
     }
   },
 
   deleteUser: async (userId: string): Promise<boolean> => {
     try {
-      const { error } = await supabase.auth.admin.deleteUser(userId);
+      const { error: authError } =
+        await supabaseAdmin.auth.admin.deleteUser(userId);
 
-      if (error) throw error;
+      if (authError) {
+        logSupabaseError("Failed to delete auth user:", authError);
+        return false;
+      }
+
+      await supabaseAdmin.from("users").delete().eq("id", userId);
+
       return true;
-    } catch (error) {
-      console.error("Failed to delete user:", error);
+    } catch (error: any) {
+      logSupabaseError("Failed to delete user:", error);
       return false;
     }
   },

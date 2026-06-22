@@ -9,9 +9,12 @@ import Link from "next/link"
 
 interface TopbarProps {
   onMenuClick?: () => void
+  onSearch?: (query: string) => void
 }
 
-export function DashboardTopbar({ onMenuClick }: TopbarProps) {
+export function DashboardTopbar({ onMenuClick, onSearch }: TopbarProps) {
+  const [searchQuery, setSearchQuery] = useState("")
+
   return (
     <div className="flex items-center justify-between gap-4">
       {/* Left section */}
@@ -27,6 +30,11 @@ export function DashboardTopbar({ onMenuClick }: TopbarProps) {
         
         <div className="relative flex-1 max-w-sm hidden md:block">
           <Input
+            value={searchQuery}
+            onChange={(event) => {
+              setSearchQuery(event.target.value)
+              onSearch?.(event.target.value)
+            }}
             placeholder="Search..."
             className="pl-10 bg-slate-800/50 border-white/10"
           />

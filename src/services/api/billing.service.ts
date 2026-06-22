@@ -39,19 +39,23 @@ export const BillingService = {
         query = query.eq("user_id", user.id);
       }
 
-      const { data: invoices, error } = await query.order("date", { ascending: false });
+      const { data: invoices, error } = await query
+        .order("invoice_date", { ascending: false })
+        .select("id, user_id, stripe_invoice_id, amount, currency, status, invoice_date, due_date, created_at, updated_at");
 
       if (error) throw error;
 
       return invoices?.map((invoice) => ({
         id: invoice.id,
-        date: new Date(invoice.date).toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        }),
-        amount: (invoice.amount / 100).toFixed(2),
+        user_id: invoice.user_id,
+        stripe_invoice_id: invoice.stripe_invoice_id,
+        amount: invoice.amount,
+        currency: invoice.currency || "usd",
         status: invoice.status,
+        invoice_date: invoice.invoice_date || invoice.created_at,
+        due_date: invoice.due_date || null,
+        created_at: invoice.created_at,
+        updated_at: invoice.updated_at,
       })) || [];
     } catch (error) {
       console.error("Failed to fetch invoices:", error);
@@ -76,7 +80,7 @@ export const BillingService = {
 
       if (error || !subscription) throw error;
 
-      const plan = subscription.subscription_plans;
+      const plan: any = subscription.subscription_plans;
       if (plan) {
         return {
           id: plan.id,

@@ -1,4 +1,21 @@
-import { DocumentItem, KnowledgeBaseArticle, Project, SubscriptionPlan } from "@/types";
+import { KnowledgeBaseArticle, SubscriptionPlan } from "@/types";
+
+interface MockProject {
+  id: string;
+  title: string;
+  description: string;
+  status: string;
+  updatedAt: string;
+}
+
+interface MockDocument {
+  id: string;
+  title: string;
+  fileType: string;
+  userName: string;
+  ocrStatus: string;
+  updatedAt: string;
+}
 
 export const dashboardStats = [
   { title: "Active Projects", value: "18", subtitle: "Projects in progress", accent: "6 new this week" },
@@ -38,13 +55,13 @@ export const featureCards = [
   },
 ];
 
-export const projects: Project[] = [
+export const projects: MockProject[] = [
   { id: "proj-01", title: "Factory Safety Upgrade", description: "RGIE compliance review for production line systems.", status: "active", updatedAt: "Today" },
   { id: "proj-02", title: "Residential PV Audit", description: "Site evaluation and protection design for rooftop solar.", status: "paused", updatedAt: "May 16" },
   { id: "proj-03", title: "EV Charger Installation", description: "Demand analysis and earthing plan for charging stations.", status: "active", updatedAt: "May 13" },
 ];
 
-export const documents: DocumentItem[] = [
+export const documents: MockDocument[] = [
   { id: "doc-01", title: "Site Plan.pdf", fileType: "PDF", userName: "Julien D.", ocrStatus: "complete", updatedAt: "Apr 18" },
   { id: "doc-02", title: "Cable Schedule.jpg", fileType: "Image", userName: "Anya S.", ocrStatus: "pending", updatedAt: "Apr 20" },
   { id: "doc-03", title: "Regulatory Notes.docx", fileType: "Doc", userName: "Pierre V.", ocrStatus: "complete", updatedAt: "May 12" },
